@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Honcho Unified Memory Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #020617;
+      min-height: 100vh;
+      padding: 2rem;
+      color: white;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      background: #22d3ee;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-left: 1.75rem;
+    }
+
+    .diagram-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+
+    svg {
+      width: 100%;
+      min-width: 1000px;
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 0.75rem;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    .card-dot.orange { background: #fb923c; }
+
+    .card h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .card ul {
+      list-style: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+
+    .card li {
+      margin-bottom: 0.375rem;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #475569;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Honcho Unified Memory Architecture</h1>
+      </div>
+      <p class="subtitle">Cross-profile user modeling with Hermes Agent — peer topology, data flow, and session strategy</p>
+    </div>
+
+    <!-- Main Diagram -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1100 760">
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+          </marker>
+          <marker id="arrowhead-cyan" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#22d3ee" />
+          </marker>
+          <marker id="arrowhead-emerald" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#34d399" />
+          </marker>
+          <marker id="arrowhead-violet" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#a78bfa" />
+          </marker>
+          <marker id="arrowhead-rose" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#fb7185" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- =================================================================
+             HONCHO CLOUD BOUNDARY
+             ================================================================= -->
+        <rect x="200" y="40" width="880" height="690" rx="12" fill="rgba(251, 191, 36, 0.03)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="212" y="58" fill="#fbbf24" font-size="10" font-weight="600">HONCHO CLOUD / SELF-HOSTED SERVER (api.honcho.dev)</text>
+
+        <!-- =================================================================
+             WORKSPACE BOUNDARY
+             ================================================================= -->
+        <rect x="250" y="80" width="780" height="290" rx="10" fill="rgba(76, 29, 149, 0.08)" stroke="#a78bfa" stroke-width="1" stroke-dasharray="6,4"/>
+        <text x="262" y="98" fill="#a78bfa" font-size="10" font-weight="600">WORKSPACE: "hermes" (shared environment)</text>
+
+        <!-- =================================================================
+             USER PEER (shared, central)
+             ================================================================= -->
+        <rect x="590" y="120" width="140" height="70" rx="8" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="2"/>
+        <text x="660" y="145" fill="white" font-size="12" font-weight="700" text-anchor="middle">USER PEER</text>
+        <text x="660" y="161" fill="#22d3ee" font-size="9" text-anchor="middle">peerName</text>
+        <text x="660" y="175" fill="#94a3b8" font-size="8" text-anchor="middle">pinUserPeer: true</text>
+        <text x="660" y="187" fill="#94a3b8" font-size="8" text-anchor="middle">(shared across all profiles)</text>
+
+        <!-- =================================================================
+             AI PEERS (inside workspace)
+             ================================================================= -->
+
+        <!-- daily -->
+        <rect x="270" y="220" width="110" height="55" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="325" y="242" fill="white" font-size="11" font-weight="600" text-anchor="middle">daily</text>
+        <text x="325" y="258" fill="#94a3b8" font-size="8" text-anchor="middle">AI peer</text>
+        <text x="325" y="269" fill="#34d399" font-size="7" text-anchor="middle">general purpose</text>
+
+        <!-- creative -->
+        <rect x="400" y="220" width="110" height="55" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="455" y="242" fill="white" font-size="11" font-weight="600" text-anchor="middle">creative</text>
+        <text x="455" y="258" fill="#94a3b8" font-size="8" text-anchor="middle">AI peer</text>
+        <text x="455" y="269" fill="#34d399" font-size="7" text-anchor="middle">design &amp; media</text>
+
+        <!-- platform -->
+        <rect x="530" y="220" width="110" height="55" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="585" y="242" fill="white" font-size="11" font-weight="600" text-anchor="middle">platform</text>
+        <text x="585" y="258" fill="#94a3b8" font-size="8" text-anchor="middle">AI peer</text>
+        <text x="585" y="269" fill="#34d399" font-size="7" text-anchor="middle">infrastructure</text>
+
+        <!-- security -->
+        <rect x="660" y="220" width="110" height="55" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="715" y="242" fill="white" font-size="11" font-weight="600" text-anchor="middle">security</text>
+        <text x="715" y="258" fill="#94a3b8" font-size="8" text-anchor="middle">AI peer</text>
+        <text x="715" y="269" fill="#34d399" font-size="7" text-anchor="middle">auditing</text>
+
+        <!-- webdev -->
+        <rect x="790" y="220" width="110" height="55" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="845" y="242" fill="white" font-size="11" font-weight="600" text-anchor="middle">webdev</text>
+        <text x="845" y="258" fill="#94a3b8" font-size="8" text-anchor="middle">AI peer</text>
+        <text x="845" y="269" fill="#34d399" font-size="7" text-anchor="middle">web development</text>
+
+        <!-- personal -->
+        <rect x="920" y="220" width="100" height="55" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="970" y="242" fill="white" font-size="11" font-weight="600" text-anchor="middle">personal</text>
+        <text x="970" y="258" fill="#94a3b8" font-size="8" text-anchor="middle">AI peer</text>
+        <text x="970" y="269" fill="#34d399" font-size="7" text-anchor="middle">personal asst</text>
+
+        <!-- =================================================================
+             CONCLUSIONS POOL (the sharing mechanism)
+             ================================================================= -->
+        <rect x="270" y="310" width="740" height="45" rx="6" fill="rgba(251, 146, 60, 0.12)" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="640" y="330" fill="#fb923c" font-size="10" font-weight="600" text-anchor="middle">CONCLUSIONS POOL — derived insights about the user (inductive + explicit)</text>
+        <text x="640" y="345" fill="#94a3b8" font-size="8" text-anchor="middle">observer_id = AI peer  →  observed_id = user peer  (shared across all profiles)</text>
+
+        <!-- =================================================================
+             DIALECTIC ENGINE (the reasoning layer)
+             ================================================================= -->
+        <rect x="270" y="380" width="340" height="70" rx="6" fill="rgba(120, 53, 15, 0.25)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="440" y="402" fill="white" font-size="11" font-weight="600" text-anchor="middle">DIALECTIC ENGINE</text>
+        <text x="440" y="418" fill="#94a3b8" font-size="8" text-anchor="middle">Multi-pass reasoning (depth: 1-3)</text>
+        <text x="440" y="430" fill="#94a3b8" font-size="8" text-anchor="middle">Pass 0: cold/warm prompt</text>
+        <text x="440" y="442" fill="#94a3b8" font-size="8" text-anchor="middle">Pass 1: self-audit  ·  Pass 2: reconciliation</text>
+
+        <!-- DERIVER -->
+        <rect x="640" y="380" width="340" height="70" rx="6" fill="rgba(120, 53, 15, 0.25)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="810" y="402" fill="white" font-size="11" font-weight="600" text-anchor="middle">DERIVER</text>
+        <text x="810" y="418" fill="#94a3b8" font-size="8" text-anchor="middle">Processes stored messages</text>
+        <text x="810" y="430" fill="#94a3b8" font-size="8" text-anchor="middle">Produces conclusions (explicit + inductive)</text>
+        <text x="810" y="442" fill="#fbbf24" font-size="8" text-anchor="middle">Persists to conclusions pool</text>
+
+        <!-- =================================================================
+             ARROWS: AI peers → User peer (observation)
+             ================================================================= -->
+        <line x1="325" y1="220" x2="600" y2="190" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead-emerald)" opacity="0.5"/>
+        <line x1="455" y1="220" x2="620" y2="190" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead-emerald)" opacity="0.5"/>
+        <line x1="585" y1="220" x2="640" y2="190" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead-emerald)" opacity="0.5"/>
+        <line x1="715" y1="220" x2="680" y2="190" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead-emerald)" opacity="0.5"/>
+        <line x1="845" y1="220" x2="700" y2="190" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead-emerald)" opacity="0.5"/>
+        <line x1="970" y1="220" x2="720" y2="190" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead-emerald)" opacity="0.5"/>
+
+        <text x="460" y="205" fill="#34d399" font-size="7" text-anchor="middle">observes</text>
+
+        <!-- =================================================================
+             ARROWS: AI peers → Conclusions pool (writing)
+             ================================================================= -->
+        <line x1="325" y1="275" x2="325" y2="308" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+        <line x1="455" y1="275" x2="455" y2="308" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+        <line x1="585" y1="275" x2="585" y2="308" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+        <line x1="715" y1="275" x2="715" y2="308" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+        <line x1="845" y1="275" x2="845" y2="308" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+        <line x1="970" y1="275" x2="970" y2="308" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+
+        <!-- =================================================================
+             ARROWS: Conclusions pool → User peer (sharing)
+             ================================================================= -->
+        <line x1="640" y1="310" x2="660" y2="192" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrowhead-violet)" opacity="0.6"/>
+        <text x="675" y="250" fill="#a78bfa" font-size="8">enriches user model</text>
+
+        <!-- =================================================================
+             ARROWS: Deriver → Conclusions pool
+             ================================================================= -->
+        <line x1="810" y1="380" x2="810" y2="357" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="820" y="370" fill="#fbbf24" font-size="8">writes</text>
+
+        <!-- =================================================================
+             ARROW: Dialectic → Deriver (feeds)
+             ================================================================= -->
+        <line x1="610" y1="415" x2="638" y2="415" stroke="#fbbf24" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+        <!-- =================================================================
+             HONCHO API (below workspace)
+             ================================================================= -->
+        <rect x="270" y="490" width="740" height="55" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="640" y="512" fill="white" font-size="11" font-weight="600" text-anchor="middle">HONCHO API (v3)</text>
+        <text x="640" y="528" fill="#94a3b8" font-size="8" text-anchor="middle">/workspaces  ·  /peers  ·  /sessions  ·  /conclusions  ·  /peers/&lt;peer&gt;/chat</text>
+
+        <!-- Arrow from workspace to API -->
+        <line x1="640" y1="455" x2="640" y2="488" stroke="#94a3b8" stroke-width="1" marker-end="url(#arrowhead)"/>
+
+        <!-- =================================================================
+             HERMES PROFILES (outside cloud boundary)
+             ================================================================= -->
+        <rect x="30" y="120" width="140" height="520" rx="10" fill="rgba(15, 23, 42, 0.6)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="100" y="142" fill="#22d3ee" font-size="10" font-weight="700" text-anchor="middle">HERMES PROFILES</text>
+        <text x="100" y="156" fill="#94a3b8" font-size="8" text-anchor="middle">(local instances)</text>
+
+        <!-- Profile boxes inside -->
+        <rect x="45" y="170" width="110" height="40" rx="5" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="100" y="188" fill="white" font-size="9" font-weight="600" text-anchor="middle">daily profile</text>
+        <text x="100" y="201" fill="#94a3b8" font-size="7" text-anchor="middle">per-directory</text>
+
+        <rect x="45" y="220" width="110" height="40" rx="5" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="100" y="238" fill="white" font-size="9" font-weight="600" text-anchor="middle">creative profile</text>
+        <text x="100" y="251" fill="#94a3b8" font-size="7" text-anchor="middle">per-directory</text>
+
+        <rect x="45" y="270" width="110" height="40" rx="5" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="100" y="288" fill="white" font-size="9" font-weight="600" text-anchor="middle">platform profile</text>
+        <text x="100" y="301" fill="#94a3b8" font-size="7" text-anchor="middle">per-directory</text>
+
+        <rect x="45" y="320" width="110" height="40" rx="5" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="100" y="338" fill="white" font-size="9" font-weight="600" text-anchor="middle">security profile</text>
+        <text x="100" y="351" fill="#94a3b8" font-size="7" text-anchor="middle">per-directory</text>
+
+        <rect x="45" y="370" width="110" height="40" rx="5" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="100" y="388" fill="white" font-size="9" font-weight="600" text-anchor="middle">webdev profile</text>
+        <text x="100" y="401" fill="#94a3b8" font-size="7" text-anchor="middle">per-directory</text>
+
+        <rect x="45" y="420" width="110" height="40" rx="5" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="100" y="438" fill="white" font-size="9" font-weight="600" text-anchor="middle">personal profile</text>
+        <text x="100" y="451" fill="#94a3b8" font-size="7" text-anchor="middle">per-directory</text>
+
+        <!-- Isolated profile -->
+        <rect x="45" y="480" width="110" height="50" rx="5" fill="rgba(136, 19, 55, 0.3)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="100" y="500" fill="white" font-size="9" font-weight="600" text-anchor="middle">work profile</text>
+        <text x="100" y="514" fill="#fb7185" font-size="7" text-anchor="middle">ISOLATED</text>
+        <text x="100" y="524" fill="#94a3b8" font-size="7" text-anchor="middle">no Honcho</text>
+
+        <!-- =================================================================
+             ARROWS: Profiles → Honcho API (store/retrieve)
+             ================================================================= -->
+        <line x1="156" y1="190" x2="268" y2="510" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead-cyan)" opacity="0.4"/>
+        <line x1="156" y1="240" x2="268" y2="510" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead-cyan)" opacity="0.4"/>
+        <line x1="156" y1="290" x2="268" y2="510" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead-cyan)" opacity="0.4"/>
+        <line x1="156" y1="340" x2="268" y2="510" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead-cyan)" opacity="0.4"/>
+        <line x1="156" y1="390" x2="268" y2="510" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead-cyan)" opacity="0.4"/>
+        <line x1="156" y1="440" x2="268" y2="510" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead-cyan)" opacity="0.4"/>
+
+        <!-- No arrow from work profile (isolated) - show X instead -->
+        <line x1="156" y1="505" x2="180" y2="505" stroke="#fb7185" stroke-width="2"/>
+        <line x1="180" y1="500" x2="175" y2="510" stroke="#fb7185" stroke-width="2"/>
+        <line x1="180" y1="510" x2="175" y2="500" stroke="#fb7185" stroke-width="2"/>
+        <text x="195" y="510" fill="#fb7185" font-size="8">no connection</text>
+
+        <!-- =================================================================
+             CONTEXT INJECTION FLOW (bottom)
+             ================================================================= -->
+        <rect x="250" y="580" width="800" height="120" rx="8" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="650" y="600" fill="white" font-size="11" font-weight="600" text-anchor="middle">TWO-LAYER CONTEXT INJECTION (per turn, into Hermes system prompt)</text>
+
+        <!-- Base context -->
+        <rect x="270" y="615" width="370" height="70" rx="6" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="455" y="635" fill="white" font-size="10" font-weight="600" text-anchor="middle">BASE CONTEXT LAYER</text>
+        <text x="455" y="650" fill="#94a3b8" font-size="8" text-anchor="middle">• User peer card (curated facts)</text>
+        <text x="455" y="662" fill="#94a3b8" font-size="8" text-anchor="middle">• AI self-representation</text>
+        <text x="455" y="674" fill="#94a3b8" font-size="8" text-anchor="middle">• Session summary</text>
+        <text x="455" y="682" fill="#22d3ee" font-size="7" text-anchor="middle">refreshed every contextCadence turns</text>
+
+        <!-- Dialectic supplement -->
+        <rect x="660" y="615" width="370" height="70" rx="6" fill="rgba(120, 53, 15, 0.25)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="845" y="635" fill="white" font-size="10" font-weight="600" text-anchor="middle">DIALECTIC SUPPLEMENT LAYER</text>
+        <text x="845" y="650" fill="#94a3b8" font-size="8" text-anchor="middle">• LLM-synthesized reasoning</text>
+        <text x="845" y="662" fill="#94a3b8" font-size="8" text-anchor="middle">• "What matters right now"</text>
+        <text x="845" y="674" fill="#94a3b8" font-size="8" text-anchor="middle">• Capped at dialecticMaxChars (600)</text>
+        <text x="845" y="682" fill="#fbbf24" font-size="7" text-anchor="middle">refreshed every dialecticCadence turns</text>
+
+        <!-- Arrow from API to context injection -->
+        <line x1="640" y1="548" x2="640" y2="578" stroke="#94a3b8" stroke-width="1" marker-end="url(#arrowhead)"/>
+        <text x="650" y="568" fill="#94a3b8" font-size="8">inject</text>
+
+        <!-- =================================================================
+             LEGEND (bottom right, outside boundaries)
+             ================================================================= -->
+        <text x="30" y="600" fill="white" font-size="10" font-weight="600">Legend</text>
+
+        <rect x="30" y="612" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="52" y="620" fill="#94a3b8" font-size="8">User peer / Profile</text>
+
+        <rect x="30" y="628" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="52" y="636" fill="#94a3b8" font-size="8">AI peer</text>
+
+        <rect x="30" y="644" width="16" height="10" rx="2" fill="rgba(251, 146, 60, 0.12)" stroke="#fb923c" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="52" y="652" fill="#94a3b8" font-size="8">Conclusions pool</text>
+
+        <rect x="30" y="660" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.25)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="52" y="668" fill="#94a3b8" font-size="8">Dialectic / Deriver</text>
+
+        <rect x="30" y="676" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.3)" stroke="#fb7185" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="52" y="684" fill="#94a3b8" font-size="8">Isolated (no Honcho)</text>
+
+        <line x1="30" y1="698" x2="46" y2="698" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead-emerald)"/>
+        <text x="52" y="701" fill="#94a3b8" font-size="8">observes</text>
+
+        <line x1="30" y1="712" x2="46" y2="712" stroke="#fb923c" stroke-width="1.5" marker-end="url(#arrowhead)" stroke-dasharray="3,2"/>
+        <text x="52" y="715" fill="#94a3b8" font-size="8">writes conclusion</text>
+
+        <line x1="30" y1="726" x2="46" y2="726" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrowhead-violet)"/>
+        <text x="52" y="729" fill="#94a3b8" font-size="8">enriches user model</text>
+      </svg>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot cyan"></div>
+          <h3>Shared User Model</h3>
+        </div>
+        <ul>
+          <li>• One user peer across all profiles</li>
+          <li>• pinUserPeer: true unifies identity</li>
+          <li>• Peer card holds curated facts</li>
+          <li>• Conclusions enrich the model over time</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>Independent AI Peers</h3>
+        </div>
+        <ul>
+          <li>• One per Hermes profile</li>
+          <li>• Each builds own representation</li>
+          <li>• Observes user independently</li>
+          <li>• Stays focused on its domain</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>Dialectic Reasoning</h3>
+        </div>
+        <ul>
+          <li>• Multi-pass: prompt → audit → reconcile</li>
+          <li>• Produces inductive conclusions</li>
+          <li>• Cold/warm prompt selection</li>
+          <li>• Query-adaptive reasoning level</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot orange"></div>
+          <h3>Conclusions Pool</h3>
+        </div>
+        <ul>
+          <li>• Derived insights about the user</li>
+          <li>• observer = AI peer, observed = user</li>
+          <li>• Shared across all profiles in workspace</li>
+          <li>• Semantic search + dialectic query</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h3>Context Injection</h3>
+        </div>
+        <ul>
+          <li>• Base layer: who is this user</li>
+          <li>• Dialectic layer: what matters now</li>
+          <li>• Hard-capped at contextTokens</li>
+          <li>• Refreshed on cadence, not every turn</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot rose"></div>
+          <h3>Isolated Profiles</h3>
+        </div>
+        <ul>
+          <li>• No Honcho connection</li>
+          <li>• Built-in memory only (MEMORY.md)</li>
+          <li>• No cross-profile sharing</li>
+          <li>• For strict identity separation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="footer">
+      Honcho Unified Memory Architecture · Hermes Agent + Plastic Labs Honcho · MIT License
+    </p>
+  </div>
+</body>
+</html>
